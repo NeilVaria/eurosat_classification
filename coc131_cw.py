@@ -1,4 +1,7 @@
 import numpy as np
+from PIL import Image
+import sklearn 
+import os
 
 # Please write the optimal hyperparameter values you obtain in the global variable 'optimal_hyperparm' below. This
 # variable should contain the values when I look at your submission. I should not have to run your code to populate this
@@ -6,6 +9,22 @@ import numpy as np
 optimal_hyperparam = {}
 
 class COC131:
+
+
+    def load_imgs(self, path):
+        """
+        Function loads an image from the given path then:
+        - Resizes the image to 32x32
+        - Converts the image to a numpy array
+        - Flattens the image in row major order
+        - Converts the image to float
+
+        path: str -> path to the image
+        return: numpy array -> resized, flattened image
+        """
+        return np.array(Image.open(path).resize((32, 32)), dtype=float).flatten(order='C')
+
+
     def q1(self, filename=None):
         """
         This function should be used to load the data. To speed-up processing in later steps, lower resolution of the
@@ -19,10 +38,41 @@ class COC131:
         Flatten the image in the row major order. The dtype for the array should be float.
         :return res2: a string containing the class name for the image in file 'filename'. This string should be same as
         one of the folder names in the originally shared dataset.
+
+        NV: Modify dataset path if needed. The path to dataset should be relative to the location of this file.
         """
 
-        res1 = np.zeros(1)
-        res2 = ''
+        dataset_path = 'EuroSat_RGB'    
+
+        images = []
+        labels = []
+        self.classnames = {} # Store original class names in dict
+
+        n = 0
+
+        # Loop through each class folder
+        for label in os.listdir(dataset_path):
+            # Loop through each image in the class folder
+            for image_name in os.listdir(os.path.join(dataset_path, label)):
+                image_path = os.path.join(dataset_path, label, image_name)
+                image = self.load_imgs(image_path)
+                images.append(image)
+                labels.append(n)
+                if n not in self.classnames:
+                    self.classnames[n] = label
+            n += 1
+
+        # Convert images and labels to numpy arrays
+        self.x = np.array(images)
+        self.y = np.array(labels, dtype=float)
+
+        # When filename is provided, return the corresponding image and class name
+        if filename:
+            res2 = filename.split('/')[-2] # Extract class name from filename (second to last part of path)
+            res1 = self.load_imgs(filename)
+        else:
+            res1 = np.zeros(1)
+            res2 = ''
 
         return res1, res2
 
@@ -111,3 +161,20 @@ class COC131:
         res = np.zeros(1)
 
         return res
+    
+
+def main():
+    """
+    This function should be used to test your implementation. You can assume that the class COC131 has been implemented
+    correctly. You can use this function to test your implementation. You can also use this function to test the
+    individual functions of the class COC131.
+    """
+
+    # Create an instance of the class
+    coc131 = COC131()
+
+    # Call the functions in the class
+    filename = 'EuroSAT_RGB/Industrial/Industrial_2482.jpg'
+    res1, res2 = coc131.q1(filename)
+
+main()
