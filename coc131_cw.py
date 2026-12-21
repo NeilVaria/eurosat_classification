@@ -208,11 +208,12 @@ class COC131:
         plt.grid(True)
 
         plt.tight_layout()
-        plt.show()
 
         if fname:
             plt.savefig(fname, dpi=300, bbox_inches="tight")
             print(f"Figure saved to {fname}")
+
+        plt.show()
 
     def plot_lle_embedding(self, X_lle, y_labels=None, title="LLE Embedding", fname=None):
         """
